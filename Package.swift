@@ -13,24 +13,27 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 5890",
-            targets: ["RFC 5890"]
+            name: "IETF RFC 5890",
+            targets: ["IETF RFC 5890"]
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ietf-rfc-3492", branch: "main")
+        .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3492", branch: "main"),
     ],
     targets: [
         .target(
-            name: "RFC 5890",
+            name: "IETF RFC 5890",
             dependencies: [
-                .product(name: "RFC 3492", package: "ietf-rfc-3492")
+                .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "RFC 3492", package: "ietf-rfc-3492"),
             ]
         ),
         .testTarget(
-            name: "RFC 5890 Tests",
+            name: "IETF RFC 5890 Tests",
             dependencies: [
-                .target(name: "RFC 5890"),
+                .target(name: "IETF RFC 5890"),
+                .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 3492", package: "ietf-rfc-3492"),
             ]
         ),

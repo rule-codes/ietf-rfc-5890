@@ -1,6 +1,7 @@
+public import IETF_RFC
 public import RFC_3492
 
-extension IDNA {
+extension IETF.RFC.`5890`.IDNA {
 
     public enum Error: Swift::Error, Equatable {
         case emptyLabel
@@ -12,7 +13,7 @@ extension IDNA {
     }
 }
 
-extension IDNA.Error: CustomStringConvertible {
+extension IETF.RFC.`5890`.IDNA.Error: CustomStringConvertible {
     public var description: String {
         switch self {
         case .emptyLabel: "A domain label is empty"

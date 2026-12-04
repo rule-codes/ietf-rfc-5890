@@ -1,8 +1,15 @@
+public import IETF_RFC
 import RFC_3492
 
-public enum IDNA {}
+extension IETF.RFC.`5890` {
 
-extension IDNA {
+    public enum IDNA {}
+}
+
+@available(*, deprecated, message: "rewrite: IETF.RFC.`5890`.IDNA")
+public typealias IDNA = IETF.RFC.`5890`.IDNA
+
+extension IETF.RFC.`5890`.IDNA {
 
     public static let acePrefix = "xn--"
 
@@ -11,7 +18,7 @@ extension IDNA {
     public static let maxNameLength = 253
 }
 
-extension IDNA {
+extension IETF.RFC.`5890`.IDNA {
 
     public static func toASCII(_ input: String) throws(Error) -> String {
         let (labels, isAbsolute) = split(input)
@@ -58,7 +65,7 @@ extension IDNA {
     }
 }
 
-extension IDNA {
+extension IETF.RFC.`5890`.IDNA {
 
     private static func toLabelASCII(_ label: String) throws(Error) -> String {
         guard !label.isEmpty else {
@@ -174,6 +181,8 @@ extension IDNA {
     }
 
     private static func isValidULabel(_ label: String) -> Bool {
+        // swift-linter:disable:next string utf8 scanning
+        // REASON: RFC 5890 defines a U-label over Unicode code points: its hyphen positions and its leading combining mark are code points, and a mark is read from the general category.
         let scalars = Array(label.unicodeScalars)
         guard let first = scalars.first, let last = scalars.last else {
             return false
@@ -195,7 +204,7 @@ extension IDNA {
     }
 }
 
-extension IDNA {
+extension IETF.RFC.`5890`.IDNA {
 
     public static func isALabel(_ label: String) -> Bool {
         return label.lowercased().hasPrefix(acePrefix)

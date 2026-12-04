@@ -1,5 +1,6 @@
+import IETF_RFC
+import IETF_RFC_5890
 import RFC_3492
-import RFC_5890
 import Testing
 
 enum `IDNA.Error Tests` {}
@@ -11,12 +12,12 @@ extension `IDNA.Error Tests` {
 extension `IDNA.Error Tests`.`Errors describe themselves` {
     @Test
     func `a Punycode failure names its cause`() {
-        #expect(IDNA.Error.punycodeError(.badInput).description == "Punycode failed: Punycode input is not valid")
+        #expect(IETF.RFC.`5890`.IDNA.Error.punycodeError(.badInput).description == "Punycode failed: Punycode input is not valid")
     }
 
     @Test
     func `each error has its own description`() {
-        let errors: [IDNA.Error] = [.emptyLabel, .labelTooLong, .nameTooLong, .invalidLabel, .invalidACEPrefix]
+        let errors: [IETF.RFC.`5890`.IDNA.Error] = [.emptyLabel, .labelTooLong, .nameTooLong, .invalidLabel, .invalidACEPrefix]
         #expect(Set(errors.map { $0.description }).count == 5)
     }
 }

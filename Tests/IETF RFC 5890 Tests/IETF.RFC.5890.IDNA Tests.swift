@@ -1,7 +1,8 @@
+import IETF_RFC
 import RFC_3492
 import Testing
 
-@testable import RFC_5890
+@testable import IETF_RFC_5890
 
 enum `IDNA Tests` {}
 
@@ -21,7 +22,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "münchen.de"
         let expected = "xn--mnchen-3ya.de"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -30,7 +31,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "日本.jp"
         let expected = "xn--wgv71a.jp"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -39,7 +40,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "中国.cn"
         let expected = "xn--fiqs8s.cn"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -48,7 +49,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "مصر.eg"
         let expected = "xn--wgbh1c.eg"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -57,7 +58,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "россия.ru"
         let expected = "xn--h1alffa9f.ru"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -66,7 +67,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "한국.kr"
         let expected = "xn--3e0b707e.kr"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -75,7 +76,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "www.münchen.example.com"
         let expected = "www.xn--mnchen-3ya.example.com"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -84,7 +85,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "example.com"
         let expected = "example.com"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -93,7 +94,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "xn--mnchen-3ya.de"
         let expected = "münchen.de"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
@@ -102,7 +103,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "xn--wgv71a.jp"
         let expected = "日本.jp"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
@@ -111,7 +112,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "xn--fiqs8s.cn"
         let expected = "中国.cn"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
@@ -120,7 +121,7 @@ extension `IDNA Tests`.Test.Unit {
         let input = "www.xn--mnchen-3ya.example.com"
         let expected = "www.münchen.example.com"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
@@ -129,48 +130,48 @@ extension `IDNA Tests`.Test.Unit {
         let input = "example.com"
         let expected = "example.com"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
     @Test
     func `isALabel: Valid A-label`() {
-        #expect(IDNA.isALabel("xn--mnchen-3ya"))
-        #expect(IDNA.isALabel("xn--wgv71a"))
-        #expect(IDNA.isALabel("XN--MNCHEN-3YA"))
+        #expect(IETF.RFC.`5890`.IDNA.isALabel("xn--mnchen-3ya"))
+        #expect(IETF.RFC.`5890`.IDNA.isALabel("xn--wgv71a"))
+        #expect(IETF.RFC.`5890`.IDNA.isALabel("XN--MNCHEN-3YA"))
     }
 
     @Test
     func `isALabel: Not an A-label`() {
-        #expect(!IDNA.isALabel("example"))
-        #expect(!IDNA.isALabel("münchen"))
-        #expect(!IDNA.isALabel("xn-test"))
+        #expect(!IETF.RFC.`5890`.IDNA.isALabel("example"))
+        #expect(!IETF.RFC.`5890`.IDNA.isALabel("münchen"))
+        #expect(!IETF.RFC.`5890`.IDNA.isALabel("xn-test"))
     }
 
     @Test
     func `isULabel: Valid U-label`() {
-        #expect(IDNA.isULabel("münchen"))
-        #expect(IDNA.isULabel("日本"))
-        #expect(IDNA.isULabel("café"))
+        #expect(IETF.RFC.`5890`.IDNA.isULabel("münchen"))
+        #expect(IETF.RFC.`5890`.IDNA.isULabel("日本"))
+        #expect(IETF.RFC.`5890`.IDNA.isULabel("café"))
     }
 
     @Test
     func `isULabel: Not a U-label`() {
-        #expect(!IDNA.isULabel("example"))
-        #expect(!IDNA.isULabel("xn--mnchen-3ya"))
+        #expect(!IETF.RFC.`5890`.IDNA.isULabel("example"))
+        #expect(!IETF.RFC.`5890`.IDNA.isULabel("xn--mnchen-3ya"))
     }
 
     @Test
     func `isNRLDHLabel: Valid NR-LDH label`() {
-        #expect(IDNA.isNRLDHLabel("example"))
-        #expect(IDNA.isNRLDHLabel("test-123"))
-        #expect(IDNA.isNRLDHLabel("com"))
+        #expect(IETF.RFC.`5890`.IDNA.isNRLDHLabel("example"))
+        #expect(IETF.RFC.`5890`.IDNA.isNRLDHLabel("test-123"))
+        #expect(IETF.RFC.`5890`.IDNA.isNRLDHLabel("com"))
     }
 
     @Test
     func `isNRLDHLabel: Not an NR-LDH label`() {
-        #expect(!IDNA.isNRLDHLabel("münchen"))
-        #expect(!IDNA.isNRLDHLabel("xn--mnchen-3ya"))
+        #expect(!IETF.RFC.`5890`.IDNA.isNRLDHLabel("münchen"))
+        #expect(!IETF.RFC.`5890`.IDNA.isNRLDHLabel("xn--mnchen-3ya"))
     }
 }
 
@@ -178,105 +179,105 @@ extension `IDNA Tests`.Test.`Edge Case` {
 
     @Test
     func `RFC 5890 §2.3.2.1: ToUnicode checks the 63-octet A-label bound before decoding`() {
-        #expect(throws: IDNA.Error.labelTooLong) {
-            try IDNA.toUnicode("xn--" + String(repeating: "!", count: 60))
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.labelTooLong) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--" + String(repeating: "!", count: 60))
         }
     }
 
     @Test
     func `RFC 5891 §5.3: ToUnicode rejects a fake A-label that encodes pure ASCII`() {
-        #expect(throws: IDNA.Error.invalidLabel) {
-            try IDNA.toUnicode("xn--abc-.example")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--abc-.example")
         }
     }
 
     @Test
     func `RFC 5891 §5.3: ToUnicode rejects an A-label whose U-label is not in NFC`() {
-        #expect(throws: IDNA.Error.invalidLabel) {
-            try IDNA.toUnicode("xn--cafe-yvc.com")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--cafe-yvc.com")
         }
     }
 
     @Test
     func `RFC 5891 §5.3: ToUnicode rejects an ACE prefix without a Punycode payload`() {
-        #expect(throws: IDNA.Error.invalidACEPrefix) {
-            try IDNA.toUnicode("xn--.example")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidACEPrefix) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--.example")
         }
     }
 
     @Test
     func `RFC 5890 §2.3.2.1: ToUnicode rejects an A-label longer than 63 octets`() {
-        #expect(throws: IDNA.Error.labelTooLong) {
-            try IDNA.toUnicode("xn--wgvaaaaaaaaaaaaaaaaaaaaaaaa295fbabbbbbbbbbbbbbbbbbbbbbbb04837bcaccccccccccccccccccccccc")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.labelTooLong) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--wgvaaaaaaaaaaaaaaaaaaaaaaaa295fbabbbbbbbbbbbbbbbbbbbbbbb04837bcaccccccccccccccccccccccc")
         }
     }
 
     @Test
     func `RFC 5891 §5.3: ToUnicode accepts a canonical A-label in mixed case`() throws {
-        #expect(try IDNA.toUnicode("Xn--Mnchen-3ya") == "münchen")
+        #expect(try IETF.RFC.`5890`.IDNA.toUnicode("Xn--Mnchen-3ya") == "münchen")
     }
 
     @Test
     func `RFC 5890 §2.3.2.1: ToASCII yields the same A-label for canonically equivalent U-labels`() throws {
-        let precomposed = try IDNA.toASCII("\u{03B5}\u{03BB}\u{03BB}\u{03AC}\u{03B4}\u{03B1}")
-        let decomposed = try IDNA.toASCII("\u{03B5}\u{03BB}\u{03BB}\u{03B1}\u{0301}\u{03B4}\u{03B1}")
+        let precomposed = try IETF.RFC.`5890`.IDNA.toASCII("\u{03B5}\u{03BB}\u{03BB}\u{03AC}\u{03B4}\u{03B1}")
+        let decomposed = try IETF.RFC.`5890`.IDNA.toASCII("\u{03B5}\u{03BB}\u{03BB}\u{03B1}\u{0301}\u{03B4}\u{03B1}")
         #expect(precomposed == "xn--hxakic4aa")
         #expect(decomposed == precomposed)
     }
 
     @Test
     func `RFC 5890 §2.3.2.1: ToUnicode output of an NFC A-label is in NFC`() throws {
-        let unicode = try IDNA.toUnicode(IDNA.toASCII("cafe\u{0301}"))
+        let unicode = try IETF.RFC.`5890`.IDNA.toUnicode(IETF.RFC.`5890`.IDNA.toASCII("cafe\u{0301}"))
         #expect(Array(unicode.utf8) == Array("caf\u{00E9}".utf8))
     }
 
     @Test
     func `RFC 1034 §3.1: ToASCII preserves the root label of an absolute domain name`() throws {
-        #expect(try IDNA.toASCII("münchen.de.") == "xn--mnchen-3ya.de.")
-        #expect(try IDNA.toASCII("Example.COM.") == "example.com.")
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("münchen.de.") == "xn--mnchen-3ya.de.")
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("Example.COM.") == "example.com.")
     }
 
     @Test
     func `RFC 1034 §3.1: ToUnicode preserves the root label of an absolute domain name`() throws {
-        #expect(try IDNA.toUnicode("xn--mnchen-3ya.de.") == "münchen.de.")
-        #expect(try IDNA.toUnicode("example.com.") == "example.com.")
+        #expect(try IETF.RFC.`5890`.IDNA.toUnicode("xn--mnchen-3ya.de.") == "münchen.de.")
+        #expect(try IETF.RFC.`5890`.IDNA.toUnicode("example.com.") == "example.com.")
     }
 
     @Test
     func `RFC 1034 §3.1: Only the final label may be the empty root label`() {
-        #expect(throws: IDNA.Error.emptyLabel) {
-            try IDNA.toASCII("example..com")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.emptyLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("example..com")
         }
-        #expect(throws: IDNA.Error.emptyLabel) {
-            try IDNA.toASCII(".")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.emptyLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII(".")
         }
-        #expect(throws: IDNA.Error.emptyLabel) {
-            try IDNA.toUnicode("example.com..")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.emptyLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("example.com..")
         }
     }
 
     @Test
     func `RFC 5891 §5.4: ToASCII validates an A-label it is given`() throws {
-        #expect(try IDNA.toASCII("XN--MNCHEN-3YA.de") == "xn--mnchen-3ya.de")
-        #expect(throws: IDNA.Error.invalidLabel) {
-            try IDNA.toASCII("xn--abc-.example")
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("XN--MNCHEN-3YA.de") == "xn--mnchen-3ya.de")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("xn--abc-.example")
         }
-        #expect(throws: IDNA.Error.invalidLabel) {
-            try IDNA.toASCII("xn--cafe-yvc.com")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("xn--cafe-yvc.com")
         }
-        #expect(throws: IDNA.Error.invalidACEPrefix) {
-            try IDNA.toASCII("xn--.example")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidACEPrefix) {
+            try IETF.RFC.`5890`.IDNA.toASCII("xn--.example")
         }
-        #expect(throws: IDNA.Error.punycodeError(.badInput)) {
-            try IDNA.toASCII("xn--invalid!!!")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.punycodeError(.badInput)) {
+            try IETF.RFC.`5890`.IDNA.toASCII("xn--invalid!!!")
         }
     }
 
     @Test
     func `RFC 5890 §2.3.1: ToASCII rejects an ASCII label outside the LDH rules`() {
         for name in ["ex_ample.com", "-example.com", "example-.com", "exa mple.com", "example.c*m"] {
-            #expect(throws: IDNA.Error.invalidLabel, "\(name)") {
-                try IDNA.toASCII(name)
+            #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel, "\(name)") {
+                try IETF.RFC.`5890`.IDNA.toASCII(name)
             }
         }
     }
@@ -284,8 +285,8 @@ extension `IDNA Tests`.Test.`Edge Case` {
     @Test
     func `RFC 5890 §2.3.1: ToUnicode rejects an ASCII label outside the LDH rules`() {
         for name in ["ex_ample.com", "-example.com", "example-.com"] {
-            #expect(throws: IDNA.Error.invalidLabel, "\(name)") {
-                try IDNA.toUnicode(name)
+            #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel, "\(name)") {
+                try IETF.RFC.`5890`.IDNA.toUnicode(name)
             }
         }
     }
@@ -293,19 +294,19 @@ extension `IDNA Tests`.Test.`Edge Case` {
     @Test
     func `RFC 5891 §4.2.3.1: A U-label may not start or end with a hyphen or hold hyphens in positions 3 and 4`() {
         for name in ["-münchen.de", "münchen-.de", "mü--nchen.de", "mün_chen.de"] {
-            #expect(throws: IDNA.Error.invalidLabel, "\(name)") {
-                try IDNA.toASCII(name)
+            #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel, "\(name)") {
+                try IETF.RFC.`5890`.IDNA.toASCII(name)
             }
-            #expect(throws: IDNA.Error.invalidLabel, "\(name)") {
-                try IDNA.toUnicode(name)
+            #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel, "\(name)") {
+                try IETF.RFC.`5890`.IDNA.toUnicode(name)
             }
         }
     }
 
     @Test
     func `RFC 5891 §4.2.3.2: A U-label may not start with a combining mark`() {
-        #expect(throws: IDNA.Error.invalidLabel) {
-            try IDNA.toASCII("\u{0301}abcé.com")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("\u{0301}abcé.com")
         }
     }
 
@@ -313,14 +314,14 @@ extension `IDNA Tests`.Test.`Edge Case` {
     func `RFC 1034 §3.1: A name is at most 253 octets in its ASCII form`() throws {
         let label = String(repeating: "a", count: 63)
         let longest = [label, label, label, String(repeating: "b", count: 61)].joined(separator: ".")
-        #expect(try IDNA.toASCII(longest) == longest)
-        #expect(try IDNA.toASCII(longest + ".") == longest + ".")
-        #expect(try IDNA.toUnicode(longest) == longest)
-        #expect(throws: IDNA.Error.nameTooLong) {
-            try IDNA.toASCII(longest + "b")
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII(longest) == longest)
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII(longest + ".") == longest + ".")
+        #expect(try IETF.RFC.`5890`.IDNA.toUnicode(longest) == longest)
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.nameTooLong) {
+            try IETF.RFC.`5890`.IDNA.toASCII(longest + "b")
         }
-        #expect(throws: IDNA.Error.nameTooLong) {
-            try IDNA.toUnicode(longest + "b")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.nameTooLong) {
+            try IETF.RFC.`5890`.IDNA.toUnicode(longest + "b")
         }
     }
 
@@ -328,9 +329,9 @@ extension `IDNA Tests`.Test.`Edge Case` {
     func `RFC 1034 §3.1: ToUnicode measures a U-label by its A-label`() {
         let label = String(repeating: "a", count: 63)
         let name = [label, label, label, "münchen", String(repeating: "b", count: 50)].joined(separator: ".")
-        #expect(name.utf8.count <= IDNA.maxNameLength)
-        #expect(throws: IDNA.Error.nameTooLong) {
-            try IDNA.toUnicode(name)
+        #expect(name.utf8.count <= IETF.RFC.`5890`.IDNA.maxNameLength)
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.nameTooLong) {
+            try IETF.RFC.`5890`.IDNA.toUnicode(name)
         }
     }
 
@@ -339,7 +340,7 @@ extension `IDNA Tests`.Test.`Edge Case` {
         let input = "ελλάδα.gr"
         let expected = "xn--hxakic4aa.gr"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -348,7 +349,7 @@ extension `IDNA Tests`.Test.`Edge Case` {
         let input = "Example.COM"
         let expected = "example.com"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -357,7 +358,7 @@ extension `IDNA Tests`.Test.`Edge Case` {
         let input = "caf\u{0065}\u{0301}.com"
         let expected = "xn--caf-dma.com"
 
-        let result = try IDNA.toASCII(input)
+        let result = try IETF.RFC.`5890`.IDNA.toASCII(input)
         #expect(result == expected)
     }
 
@@ -366,14 +367,14 @@ extension `IDNA Tests`.Test.`Edge Case` {
         let input = "XN--MNCHEN-3YA.DE"
         let expected = "münchen.de"
 
-        let result = try IDNA.toUnicode(input)
+        let result = try IETF.RFC.`5890`.IDNA.toUnicode(input)
         #expect(result == expected)
     }
 
     @Test
     func `ToASCII: Empty label`() {
-        #expect(throws: IDNA.Error.emptyLabel) {
-            try IDNA.toASCII("")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.emptyLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("")
         }
     }
 
@@ -382,22 +383,22 @@ extension `IDNA Tests`.Test.`Edge Case` {
 
         let longLabel = String(repeating: "日本語", count: 25)
 
-        #expect(throws: IDNA.Error.labelTooLong) {
-            try IDNA.toASCII(longLabel)
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.labelTooLong) {
+            try IETF.RFC.`5890`.IDNA.toASCII(longLabel)
         }
     }
 
     @Test
     func `RFC 3492 §6.2: ToUnicode reports the Punycode decoding failure`() {
-        #expect(throws: IDNA.Error.punycodeError(.badInput)) {
-            try IDNA.toUnicode("xn--invalid!!!")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.punycodeError(.badInput)) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--invalid!!!")
         }
     }
 
     @Test
     func `ToUnicode: Empty label`() {
-        #expect(throws: IDNA.Error.emptyLabel) {
-            try IDNA.toUnicode("")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.emptyLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("")
         }
     }
 }
@@ -408,8 +409,8 @@ extension `IDNA Tests`.Test.Integration {
     func `Round-trip: German`() throws {
         let original = "münchen.de"
 
-        let ascii = try IDNA.toASCII(original)
-        let unicode = try IDNA.toUnicode(ascii)
+        let ascii = try IETF.RFC.`5890`.IDNA.toASCII(original)
+        let unicode = try IETF.RFC.`5890`.IDNA.toUnicode(ascii)
 
         #expect(unicode == original)
     }
@@ -418,8 +419,8 @@ extension `IDNA Tests`.Test.Integration {
     func `Round-trip: Japanese`() throws {
         let original = "日本語.jp"
 
-        let ascii = try IDNA.toASCII(original)
-        let unicode = try IDNA.toUnicode(ascii)
+        let ascii = try IETF.RFC.`5890`.IDNA.toASCII(original)
+        let unicode = try IETF.RFC.`5890`.IDNA.toUnicode(ascii)
 
         #expect(unicode == original)
     }
@@ -428,8 +429,8 @@ extension `IDNA Tests`.Test.Integration {
     func `Round-trip: Multiple non-ASCII labels`() throws {
         let original = "münchen.café.example.日本"
 
-        let ascii = try IDNA.toASCII(original)
-        let unicode = try IDNA.toUnicode(ascii)
+        let ascii = try IETF.RFC.`5890`.IDNA.toASCII(original)
+        let unicode = try IETF.RFC.`5890`.IDNA.toUnicode(ascii)
 
         #expect(unicode == original)
     }
@@ -438,8 +439,8 @@ extension `IDNA Tests`.Test.Integration {
     func `Round-trip: ASCII domain`() throws {
         let original = "example.com"
 
-        let ascii = try IDNA.toASCII(original)
-        let unicode = try IDNA.toUnicode(ascii)
+        let ascii = try IETF.RFC.`5890`.IDNA.toASCII(original)
+        let unicode = try IETF.RFC.`5890`.IDNA.toUnicode(ascii)
 
         #expect(unicode == original)
     }
@@ -448,15 +449,15 @@ extension `IDNA Tests`.Test.Integration {
     func `Real-world: Internationalized TLDs`() throws {
 
         let india = "example.भारत"
-        let indiaASCII = try IDNA.toASCII(india)
+        let indiaASCII = try IETF.RFC.`5890`.IDNA.toASCII(india)
         #expect(indiaASCII.hasSuffix(".xn--h2brj9c"))
 
         let china = "example.中国"
-        let chinaASCII = try IDNA.toASCII(china)
+        let chinaASCII = try IETF.RFC.`5890`.IDNA.toASCII(china)
         #expect(chinaASCII.hasSuffix(".xn--fiqs8s"))
 
         let russia = "example.рф"
-        let russiaASCII = try IDNA.toASCII(russia)
+        let russiaASCII = try IETF.RFC.`5890`.IDNA.toASCII(russia)
         #expect(russiaASCII.hasSuffix(".xn--p1ai"))
     }
 
@@ -470,10 +471,10 @@ extension `IDNA Tests`.Test.Integration {
         ]
 
         for (unicode, ascii) in domains {
-            let result = try IDNA.toASCII(unicode)
+            let result = try IETF.RFC.`5890`.IDNA.toASCII(unicode)
             #expect(result == ascii, "Failed for \(unicode)")
 
-            let roundtrip = try IDNA.toUnicode(result)
+            let roundtrip = try IETF.RFC.`5890`.IDNA.toUnicode(result)
             #expect(roundtrip == unicode, "Round-trip failed for \(unicode)")
         }
     }
