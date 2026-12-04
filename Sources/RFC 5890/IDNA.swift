@@ -163,6 +163,7 @@ extension IDNA {
         case UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "A")...UInt8(ascii: "Z"),
             UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "-"):
             return true
+
         default:
             return false
         }
@@ -186,6 +187,7 @@ extension IDNA {
         switch first.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark:
             return false
+
         default:
             break
         }
