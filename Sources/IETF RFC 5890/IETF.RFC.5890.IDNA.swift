@@ -1,13 +1,10 @@
 public import IETF_RFC
-import RFC_3492
+import IETF_RFC_3492
 
 extension IETF.RFC.`5890` {
 
     public enum IDNA {}
 }
-
-@available(*, deprecated, message: "rewrite: IETF.RFC.`5890`.IDNA")
-public typealias IDNA = IETF.RFC.`5890`.IDNA
 
 extension IETF.RFC.`5890`.IDNA {
 

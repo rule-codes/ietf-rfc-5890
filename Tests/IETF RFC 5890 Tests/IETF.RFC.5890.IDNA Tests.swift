@@ -1,5 +1,5 @@
 import IETF_RFC
-import RFC_3492
+import IETF_RFC_3492
 import Testing
 
 @testable import IETF_RFC_5890

@@ -1,5 +1,5 @@
 public import IETF_RFC
-public import RFC_3492
+public import IETF_RFC_3492
 
 extension IETF.RFC.`5890`.IDNA {
 
