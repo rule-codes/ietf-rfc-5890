@@ -1,6 +1,6 @@
 import IETF_RFC
-import IETF_RFC_5890
 import IETF_RFC_3492
+import IETF_RFC_5890
 import Testing
 
 enum `IDNA.Error Tests` {}
