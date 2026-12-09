@@ -1,6 +1,6 @@
 # ietf-rfc-5890
 
-Use this package when you need to convert a domain name between its Unicode form, as people type it, and the ASCII form that DNS uses, as in `münchen.de` and `xn--mnchen-3ya.de`. Start from `IDNA.toASCII(_:)` and `IDNA.toUnicode(_:)` of ``IETF.RFC.`5890`.IDNA``, in the product `IETF RFC 5890`. If you only need the Punycode algorithm for a single string, use swift-rfc-3492. To check that a host name is valid under DNS rules, use swift-domain-standard.
+Use this package when you need to convert a domain name between its Unicode form, as people type it, and the ASCII form that DNS uses, as in `münchen.de` and `xn--mnchen-3ya.de`. Start from `IDNA.toASCII(_:)` and `IDNA.toUnicode(_:)` of ``IETF.RFC.`5890`.IDNA``, in the product `IETF RFC 5890`. If you only need the Punycode algorithm for a single string, use ietf-rfc-3492. To check that a host name is valid under DNS rules, use domain.
 
 ## Laws
 
