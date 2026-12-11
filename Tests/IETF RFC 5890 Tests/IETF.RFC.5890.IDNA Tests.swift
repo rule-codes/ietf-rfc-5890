@@ -479,3 +479,25 @@ extension `IDNA Tests`.Test.Integration {
         }
     }
 }
+
+extension `IDNA Tests`.Test.`Edge Case` {
+
+    @Test
+    func `ToASCII keeps the case of the letters of a non-ASCII label in its A-label`() throws {
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("München.de") == "xn--Mnchen-3ya.de")
+    }
+
+    @Test
+    func `Unicode labels are not checked against the code point tables of RFC 5892 or the bidi rule of RFC 5893`() throws {
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{2603}.com").hasPrefix("xn--"))
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("a\u{05D0}.com").hasPrefix("xn--"))
+    }
+
+    @Test
+    func `The label predicates look only at the xn-- prefix and at ASCII, and do not decode or validate`() {
+        #expect(IETF.RFC.`5890`.IDNA.isALabel("Xn--!!!"))
+        #expect(IETF.RFC.`5890`.IDNA.isALabel("xn--"))
+        #expect(IETF.RFC.`5890`.IDNA.isULabel("-\u{00FC}-"))
+        #expect(IETF.RFC.`5890`.IDNA.isNRLDHLabel("not a label!"))
+    }
+}
