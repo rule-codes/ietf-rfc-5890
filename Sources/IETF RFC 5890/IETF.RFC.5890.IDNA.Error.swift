@@ -3,7 +3,7 @@ public import IETF_RFC_3492
 
 extension IETF.RFC.`5890`.IDNA {
 
-    public enum Error: Swift::Error, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
         case emptyLabel
         case labelTooLong
         case nameTooLong

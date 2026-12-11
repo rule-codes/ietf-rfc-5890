@@ -3,7 +3,7 @@ import IETF_RFC_3492
 
 extension IETF.RFC.`5890` {
 
-    public enum IDNA {}
+    @frozen public enum IDNA {}
 }
 
 extension IETF.RFC.`5890`.IDNA {
