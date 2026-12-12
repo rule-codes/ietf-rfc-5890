@@ -18,47 +18,74 @@ extension IETF.RFC.`5890`.IDNA {
 extension IETF.RFC.`5890`.IDNA {
 
     public static func toASCII(_ input: String) throws(Error) -> String {
-        let (labels, isAbsolute) = split(input)
-        var asciiLabels: [String] = []
-
-        for label in labels {
+        var name = ""
+        let isAbsolute = try forEachLabel(of: input) { (label: Substring) throws(Error) in
             let asciiLabel = try toLabelASCII(String(label))
-            asciiLabels.append(asciiLabel)
+            if !name.isEmpty {
+                name.append(".")
+            }
+            name += asciiLabel
         }
 
-        let name = asciiLabels.joined(separator: ".")
         guard name.utf8.count <= maxNameLength else {
             throw Error.nameTooLong
         }
 
-        return name + (isAbsolute ? "." : "")
+        if isAbsolute {
+            name.append(".")
+        }
+        return name
     }
 
     public static func toUnicode(_ input: String) throws(Error) -> String {
-        let (labels, isAbsolute) = split(input)
-        var asciiLabels: [String] = []
-        var unicodeLabels: [String] = []
-
-        for label in labels {
-            let asciiLabel = try toLabelASCII(label.lowercased())
-            asciiLabels.append(asciiLabel)
-            unicodeLabels.append(try toLabelUnicode(asciiLabel))
+        var name = ""
+        var asciiLength = 0
+        let isAbsolute = try forEachLabel(of: input) { (label: Substring) throws(Error) in
+            let asciiLabel = try toLabelASCII(lowercase(label))
+            if asciiLength > 0 {
+                asciiLength += 1
+                name.append(".")
+            }
+            asciiLength += asciiLabel.utf8.count
+            name += try toLabelUnicode(asciiLabel)
         }
 
-        guard asciiLabels.joined(separator: ".").utf8.count <= maxNameLength else {
+        guard asciiLength <= maxNameLength else {
             throw Error.nameTooLong
         }
 
-        return unicodeLabels.joined(separator: ".") + (isAbsolute ? "." : "")
+        if isAbsolute {
+            name.append(".")
+        }
+        return name
     }
 
-    private static func split(_ input: String) -> (labels: [Substring], isAbsolute: Bool) {
-        var labels = input.split(separator: ".", omittingEmptySubsequences: false)
-        guard labels.count > 1, labels.last?.isEmpty == true else {
-            return (labels, false)
+    private static func forEachLabel(
+        of input: String,
+        _ body: (Substring) throws(Error) -> Void
+    ) throws(Error) -> Bool {
+        var start = input.startIndex
+        while let dot = input[start...].firstIndex(of: ".") {
+            try body(input[start..<dot])
+            start = input.index(after: dot)
+            if start == input.endIndex {
+                return true
+            }
         }
-        labels.removeLast()
-        return (labels, true)
+        try body(input[start...])
+        return false
+    }
+
+    private static func lowercase(_ text: some StringProtocol) -> String {
+        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
+            return text.lowercased()
+        }
+        var result = ""
+        for byte in text.utf8 {
+            let lower = byte >= UInt8(ascii: "A") && byte <= UInt8(ascii: "Z") ? byte + 0x20 : byte
+            result.unicodeScalars.append(Unicode.Scalar(lower))
+        }
+        return result
     }
 }
 
@@ -69,14 +96,16 @@ extension IETF.RFC.`5890`.IDNA {
             throw Error.emptyLabel
         }
 
-        let normalized = String(decoding: label._nfcCodeUnits, as: UTF8.self)
+        let normalized =
+            label.utf8.allSatisfy({ $0 < 0x80 })
+            ? label : String(decoding: label._nfcCodeUnits, as: UTF8.self)
 
         if normalized.allSatisfy({ $0.isASCII }) {
 
             guard normalized.utf8.count <= maxLabelLength else {
                 throw Error.labelTooLong
             }
-            let lowercased = normalized.lowercased()
+            let lowercased = lowercase(normalized)
             if lowercased.hasPrefix(acePrefix) {
                 _ = try toLabelUnicode(lowercased)
                 return lowercased
@@ -112,7 +141,7 @@ extension IETF.RFC.`5890`.IDNA {
             throw Error.emptyLabel
         }
 
-        let lowercased = label.lowercased()
+        let lowercased = lowercase(label)
         if lowercased.hasPrefix(acePrefix) {
 
             guard lowercased.utf8.count <= maxLabelLength else {
