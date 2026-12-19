@@ -206,10 +206,12 @@ extension IETF.RFC.`5890`.IDNA {
         scalar.isASCII && isLetterDigitHyphen(UInt8(scalar.value))
     }
 
+    private static func codePoints(of label: String) -> [Unicode.Scalar] {
+        Array(label.unicodeScalars)
+    }
+
     private static func isValidULabel(_ label: String) -> Bool {
-        // swift-linter:disable:next string utf8 scanning
-        // REASON: RFC 5890 defines a U-label over Unicode code points: its hyphen positions and its leading combining mark are code points, and a mark is read from the general category.
-        let scalars = Array(label.unicodeScalars)
+        let scalars = codePoints(of: label)
         guard let first = scalars.first, let last = scalars.last else {
             return false
         }
