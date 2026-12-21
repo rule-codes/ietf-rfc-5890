@@ -4,6 +4,13 @@ Use this package when you need to convert a domain name between its Unicode form
 
 Class: standard.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-5890", branch: "main")`
+- `.product(name: "IETF RFC 5890", package: "ietf-rfc-5890")`
+
 ## Products
 
 - `IETF RFC 5890` (library)
