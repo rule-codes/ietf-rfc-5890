@@ -25,3 +25,5 @@ extension IETF.RFC.`5890`.IDNA.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`5890`.IDNA.Error: Swift.Hashable {}
