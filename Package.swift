@@ -35,7 +35,8 @@ let package = Package(
                 .target(name: "IETF RFC 5890"),
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 3492", package: "ietf-rfc-3492"),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
