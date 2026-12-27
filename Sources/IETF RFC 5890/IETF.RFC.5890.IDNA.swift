@@ -43,10 +43,10 @@ extension IETF.RFC.`5890`.IDNA {
         let isAbsolute = try forEachLabel(of: input) { (label: Substring) throws(Error) in
             let asciiLabel = try toLabelASCII(lowercase(label))
             if asciiLength > 0 {
-                asciiLength += 1
+                asciiLength &+= 1
                 name.append(".")
             }
-            asciiLength += asciiLabel.utf8.count
+            asciiLength &+= asciiLabel.utf8.count
             name += try toLabelUnicode(asciiLabel)
         }
 
@@ -64,15 +64,15 @@ extension IETF.RFC.`5890`.IDNA {
         of input: String,
         _ body: (Substring) throws(Error) -> Void
     ) throws(Error) -> Bool {
-        var start = input.startIndex
-        while let dot = input[start...].firstIndex(of: ".") {
-            try body(input[start..<dot])
-            start = input.index(after: dot)
-            if start == input.endIndex {
+        var rest = input[...]
+        while let dot = rest.firstIndex(of: ".") {
+            try body(rest[..<dot])
+            rest = rest[dot...].dropFirst()
+            if rest.isEmpty {
                 return true
             }
         }
-        try body(input[start...])
+        try body(rest)
         return false
     }
 
@@ -82,7 +82,7 @@ extension IETF.RFC.`5890`.IDNA {
         }
         var result = ""
         for byte in text.utf8 {
-            let lower = byte >= UInt8(ascii: "A") && byte <= UInt8(ascii: "Z") ? byte + 0x20 : byte
+            let lower = byte >= UInt8(ascii: "A") && byte <= UInt8(ascii: "Z") ? byte | 0x20 : byte
             result.unicodeScalars.append(Unicode.Scalar(lower))
         }
         return result
@@ -137,52 +137,34 @@ extension IETF.RFC.`5890`.IDNA {
     }
 
     private static func toLabelUnicode(_ label: String) throws(Error) -> String {
-        guard !label.isEmpty else {
-            throw Error.emptyLabel
+        guard label.hasPrefix(acePrefix) else {
+            return label
         }
 
-        let lowercased = lowercase(label)
-        if lowercased.hasPrefix(acePrefix) {
-
-            guard lowercased.utf8.count <= maxLabelLength else {
-                throw Error.labelTooLong
-            }
-
-            let punycodeStart = lowercased.index(lowercased.startIndex, offsetBy: acePrefix.count)
-            let punycodePart = String(lowercased[punycodeStart...])
-
-            guard !punycodePart.isEmpty else {
-                throw Error.invalidACEPrefix
-            }
-
-            let decoded: String
-            do throws(Punycode.Error) {
-                decoded = try Punycode.decode(punycodePart)
-            } catch {
-                throw Error.punycodeError(error)
-            }
-
-            let reencoded: String
-            do throws(Error) {
-                reencoded = try toLabelASCII(decoded)
-            } catch .labelTooLong {
-                throw Error.labelTooLong
-            } catch {
-                throw Error.invalidLabel
-            }
-
-            guard reencoded == lowercased else {
-                throw Error.invalidLabel
-            }
-
-            return decoded
+        let punycodePart = String(label.dropFirst(acePrefix.count))
+        guard !punycodePart.isEmpty else {
+            throw Error.invalidACEPrefix
         }
 
-        guard isLDH(lowercased) else {
+        let decoded: String
+        do throws(Punycode.Error) {
+            decoded = try Punycode.decode(punycodePart)
+        } catch {
+            throw Error.punycodeError(error)
+        }
+
+        let reencoded: String
+        do throws(Error) {
+            reencoded = try toLabelASCII(decoded)
+        } catch .labelTooLong {
+            throw Error.labelTooLong
+        } catch {
             throw Error.invalidLabel
         }
-
-        return lowercased
+        guard reencoded == label else {
+            throw Error.invalidLabel
+        }
+        return decoded
     }
 
     private static func isLDH(_ label: String) -> Bool {
@@ -202,33 +184,29 @@ extension IETF.RFC.`5890`.IDNA {
         }
     }
 
-    private static func isLetterDigitHyphen(_ scalar: Unicode.Scalar) -> Bool {
-        scalar.isASCII && isLetterDigitHyphen(UInt8(scalar.value))
-    }
-
     private static func codePoints(of label: String) -> [Unicode.Scalar] {
         Array(label.unicodeScalars)
     }
 
     private static func isValidULabel(_ label: String) -> Bool {
         let scalars = codePoints(of: label)
-        guard let first = scalars.first, let last = scalars.last else {
+        guard scalars.first != "-", scalars.last != "-" else {
             return false
         }
-        guard first != "-", last != "-" else {
+        guard !scalars.dropFirst(2).starts(with: ["-", "-"]) else {
             return false
         }
-        guard scalars.count < 4 || scalars[2] != "-" || scalars[3] != "-" else {
-            return false
-        }
-        switch first.properties.generalCategory {
+        switch scalars.first?.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark:
             return false
 
         default:
             break
         }
-        return scalars.allSatisfy { !$0.isASCII || isLetterDigitHyphen($0) }
+        return scalars.allSatisfy { scalar in
+            guard scalar.isASCII, let byte = UInt8(exactly: scalar.value) else { return true }
+            return isLetterDigitHyphen(byte)
+        }
     }
 }
 

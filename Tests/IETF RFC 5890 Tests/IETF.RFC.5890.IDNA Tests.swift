@@ -500,4 +500,57 @@ extension `IDNA Tests`.Test.`Edge Case` {
         #expect(IETF.RFC.`5890`.IDNA.isULabel("-\u{00FC}-"))
         #expect(IETF.RFC.`5890`.IDNA.isNRLDHLabel("not a label!"))
     }
+
+    @Test
+    func `RFC 5890 §2.3.2.1: An A-label of 63 octets is valid in both directions, one of 64 is too long`() throws {
+        let longest = String(repeating: "a", count: 55) + "\u{00FC}"
+        let label = "xn--" + String(repeating: "a", count: 55) + "-8yf"
+        #expect(label.utf8.count == IETF.RFC.`5890`.IDNA.maxLabelLength)
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII(longest) == label)
+        #expect(try IETF.RFC.`5890`.IDNA.toUnicode(label) == longest)
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.labelTooLong) {
+            try IETF.RFC.`5890`.IDNA.toASCII("a" + longest)
+        }
+    }
+
+    @Test
+    func `RFC 5891 §5.3: An A-label whose NFC form needs more than 63 octets is too long`() throws {
+        let label = try "xn--" + Punycode.encode(String(repeating: "\u{0958}", count: 35))
+        #expect(label.utf8.count <= IETF.RFC.`5890`.IDNA.maxLabelLength)
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.labelTooLong) {
+            try IETF.RFC.`5890`.IDNA.toUnicode(label)
+        }
+    }
+
+    @Test
+    func `RFC 5891 §4.2.3.2: A label that begins with a combining mark is refused in both directions`() {
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("\u{0301}a")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--a-wbb")
+        }
+    }
+
+    @Test
+    func `RFC 3492 §6.4: ToASCII reports a label whose Punycode overflows`() {
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.punycodeError(.overflow)) {
+            try IETF.RFC.`5890`.IDNA.toASCII(String(repeating: "a", count: 5000) + "\u{10FFFF}")
+        }
+    }
+
+    @Test
+    func `RFC 5891 §4.2.3.1: Hyphens in both the third and the fourth place are refused, one alone is not`() throws {
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("\u{00FC}b--c")
+        }
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{00FC}b-c").hasPrefix("xn--"))
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{00FC}bc-d").hasPrefix("xn--"))
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{00FC}bcd--e").hasPrefix("xn--"))
+    }
+
+    @Test
+    func `RFC 5890 §2.3.2.4: Every ASCII letter is compared without case, and no other octet changes`() throws {
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789") == "abcdefghijklmnopqrstuvwxyz-0123456789")
+    }
 }
