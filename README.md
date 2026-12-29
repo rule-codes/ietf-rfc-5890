@@ -1,10 +1,12 @@
 # ietf-rfc-5890
 
+An independent implementation of IETF RFC 5890. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when you need to convert a domain name between its Unicode form, as people type it, and the ASCII form that DNS uses, as in münchen.de and xn--mnchen-3ya.de.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
