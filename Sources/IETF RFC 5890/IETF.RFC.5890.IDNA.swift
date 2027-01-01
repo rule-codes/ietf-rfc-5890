@@ -90,8 +90,8 @@ extension IETF.RFC.`5890`.IDNA {
 
     private static func checkDirections(of labels: [String]) throws(Error) {
         let labels = labels.map { IETF.RFC.`5893`.Label(codePoints(of: $0)) }
-        guard labels.contains(where: \.isRightToLeft) else { return }
-        guard labels.allSatisfy(\.isValid) else {
+        guard labels.contains(where: { $0.isRightToLeft }) else { return }
+        guard labels.allSatisfy({ $0.isValid }) else {
             throw Error.invalidLabel
         }
     }
