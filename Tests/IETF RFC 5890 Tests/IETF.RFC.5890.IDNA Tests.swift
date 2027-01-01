@@ -483,14 +483,50 @@ extension `IDNA Tests`.Test.Integration {
 extension `IDNA Tests`.Test.`Edge Case` {
 
     @Test
-    func `ToASCII keeps the case of the letters of a non-ASCII label in its A-label`() throws {
-        #expect(try IETF.RFC.`5890`.IDNA.toASCII("München.de") == "xn--Mnchen-3ya.de")
+    func `RFC 5892 section 2: An upper case letter in a U-label is refused in both directions`() {
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("M\u{00FC}nchen.de")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("M\u{00DC}NCHEN.de")
+        }
     }
 
     @Test
-    func `Unicode labels are not checked against the code point tables of RFC 5892 or the bidi rule of RFC 5893`() throws {
-        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{2603}.com").hasPrefix("xn--"))
-        #expect(try IETF.RFC.`5890`.IDNA.toASCII("a\u{05D0}.com").hasPrefix("xn--"))
+    func `RFC 5892 section 3: A code point that IDNA2008 disallows is refused`() {
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("\u{2603}.com")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("xn--n3h.com")
+        }
+    }
+
+    @Test
+    func `RFC 5892 appendix A: A contextual code point is taken only where its rule allows it`() throws {
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("l\u{00B7}l").hasPrefix("xn--"))
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{0915}\u{094D}\u{200D}\u{0937}").hasPrefix("xn--"))
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("a\u{00B7}b")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("ab\u{200D}c")
+        }
+    }
+
+    @Test
+    func `RFC 5893 section 2: Every label of a name with a right to left label keeps the Bidi rule`() throws {
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("\u{05D0}\u{05D1}.com").hasPrefix("xn--"))
+        #expect(try IETF.RFC.`5890`.IDNA.toASCII("1a.com") == "1a.com")
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("a\u{05D0}.com")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toASCII("1a.\u{05D0}")
+        }
+        #expect(throws: IETF.RFC.`5890`.IDNA.Error.invalidLabel) {
+            try IETF.RFC.`5890`.IDNA.toUnicode("1a.xn--4db")
+        }
     }
 
     @Test
@@ -535,7 +571,7 @@ extension `IDNA Tests`.Test.`Edge Case` {
     @Test
     func `RFC 3492 §6.4: ToASCII reports a label whose Punycode overflows`() {
         #expect(throws: IETF.RFC.`5890`.IDNA.Error.punycodeError(.overflow)) {
-            try IETF.RFC.`5890`.IDNA.toASCII(String(repeating: "a", count: 5000) + "\u{10FFFF}")
+            try IETF.RFC.`5890`.IDNA.toASCII(String(repeating: "a", count: 25_000) + "\u{3134A}")
         }
     }
 

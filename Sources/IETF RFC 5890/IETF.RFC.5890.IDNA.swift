@@ -1,5 +1,7 @@
 public import IETF_RFC
 import IETF_RFC_3492
+internal import IETF_RFC_5892
+internal import IETF_RFC_5893
 
 extension IETF.RFC.`5890` {
 
@@ -19,13 +21,17 @@ extension IETF.RFC.`5890`.IDNA {
 
     public static func toASCII(_ input: String) throws(Error) -> String {
         var name = ""
+        var labels: [String] = []
         let isAbsolute = try forEachLabel(of: input) { (label: Substring) throws(Error) in
             let asciiLabel = try toLabelASCII(String(label))
             if !name.isEmpty {
                 name.append(".")
             }
             name += asciiLabel
+            labels.append(try toLabelUnicode(asciiLabel))
         }
+
+        try checkDirections(of: labels)
 
         guard name.utf8.count <= maxNameLength else {
             throw Error.nameTooLong
@@ -40,15 +46,21 @@ extension IETF.RFC.`5890`.IDNA {
     public static func toUnicode(_ input: String) throws(Error) -> String {
         var name = ""
         var asciiLength = 0
+        var labels: [String] = []
         let isAbsolute = try forEachLabel(of: input) { (label: Substring) throws(Error) in
-            let asciiLabel = try toLabelASCII(lowercase(label))
+            let isASCII = label.utf8.allSatisfy { $0 < 0x80 }
+            let asciiLabel = try toLabelASCII(isASCII ? lowercase(label) : String(label))
             if asciiLength > 0 {
                 asciiLength &+= 1
                 name.append(".")
             }
             asciiLength &+= asciiLabel.utf8.count
-            name += try toLabelUnicode(asciiLabel)
+            let unicodeLabel = try toLabelUnicode(asciiLabel)
+            name += unicodeLabel
+            labels.append(unicodeLabel)
         }
+
+        try checkDirections(of: labels)
 
         guard asciiLength <= maxNameLength else {
             throw Error.nameTooLong
@@ -76,10 +88,15 @@ extension IETF.RFC.`5890`.IDNA {
         return false
     }
 
-    private static func lowercase(_ text: some StringProtocol) -> String {
-        guard text.utf8.allSatisfy({ $0 < 0x80 }) else {
-            return text.lowercased()
+    private static func checkDirections(of labels: [String]) throws(Error) {
+        let labels = labels.map { IETF.RFC.`5893`.Label(codePoints(of: $0)) }
+        guard labels.contains(where: \.isRightToLeft) else { return }
+        guard labels.allSatisfy(\.isValid) else {
+            throw Error.invalidLabel
         }
+    }
+
+    private static func lowercase(_ text: some StringProtocol) -> String {
         var result = ""
         for byte in text.utf8 {
             let lower = byte >= UInt8(ascii: "A") && byte <= UInt8(ascii: "Z") ? byte | 0x20 : byte
@@ -203,9 +220,18 @@ extension IETF.RFC.`5890`.IDNA {
         default:
             break
         }
-        return scalars.allSatisfy { scalar in
-            guard scalar.isASCII, let byte = UInt8(exactly: scalar.value) else { return true }
-            return isLetterDigitHyphen(byte)
+        return scalars.indices.allSatisfy { index in
+            let scalar = scalars[index]
+            switch IETF.RFC.`5892`.Value(scalar) {
+            case .pvalid:
+                return true
+
+            case .contextj, .contexto:
+                return IETF.RFC.`5892`.Rule(scalar)?.allows(at: index, in: scalars) == true
+
+            case .disallowed, .unassigned:
+                return false
+            }
         }
     }
 }

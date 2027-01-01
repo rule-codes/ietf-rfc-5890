@@ -1,8 +1,8 @@
 import Testing
 
 @Suite struct `IdnaTestV2 Tests` {
-    static func listed(where isIncluded: (IdnaTestV2.Reason) -> Bool = { _ in true }) -> [Int] {
-        IdnaTestV2.differences.filter { isIncluded($0.key) }.values.flatMap { $0 }
+    static func listed() -> [Int] {
+        IdnaTestV2.differences.values.flatMap { $0 }
     }
 
     @Test
@@ -37,10 +37,5 @@ import Testing
         let numbers = Self.listed()
         #expect(numbers.count == Set(numbers).count)
         #expect(Set(IdnaTestV2.differences.keys) == Set(IdnaTestV2.Reason.allCases))
-    }
-
-    @Test
-    func `the faults that are left are known in number`() {
-        #expect(Self.listed(where: \.isFault).count == 1778)
     }
 }

@@ -20,6 +20,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3492", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5892", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5893", branch: "main"),
     ],
     targets: [
         .target(
@@ -27,6 +29,8 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "IETF RFC 3492", package: "ietf-rfc-3492"),
+                .product(name: "IETF RFC 5892", package: "ietf-rfc-5892"),
+                .product(name: "IETF RFC 5893", package: "ietf-rfc-5893"),
             ]
         ),
         .testTarget(
