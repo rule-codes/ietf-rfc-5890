@@ -8,10 +8,32 @@ extension IdnaTestV2 {
         let unicodeFails: Bool
         let ascii: String
         let asciiFails: Bool
+        let statuses: Set<String>
     }
 }
 
 extension IdnaTestV2.Case {
+    private var labels: [Substring] {
+        (ascii.hasSuffix(".") ? ascii.dropLast() : ascii[...]).split(separator: ".", omittingEmptySubsequences: false)
+    }
+
+    var hasEmptyLabel: Bool {
+        labels.contains(where: \.isEmpty)
+    }
+
+    var fits: Bool {
+        labels.allSatisfy { $0.utf8.count <= 63 } && labels.joined(separator: ".").utf8.count <= 253
+    }
+
+    var isTaken: Bool {
+        do throws(IETF.RFC.`5890`.IDNA.Error) {
+            _ = try IETF.RFC.`5890`.IDNA.toASCII(source)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     var agrees: Bool {
         Self.agrees(expected: unicode, fails: unicodeFails) { () throws(IETF.RFC.`5890`.IDNA.Error) in
             try IETF.RFC.`5890`.IDNA.toUnicode(source)

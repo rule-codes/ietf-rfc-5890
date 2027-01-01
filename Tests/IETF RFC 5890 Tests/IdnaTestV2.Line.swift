@@ -28,7 +28,8 @@ extension IdnaTestV2.Line {
                 unicode: unicode,
                 unicodeFails: unicodeFails,
                 ascii: ascii,
-                asciiFails: fields[4].isEmpty ? unicodeFails : fields[4] != "[]"
+                asciiFails: fields[4].isEmpty ? unicodeFails : fields[4] != "[]",
+                statuses: Set((fields[2] + "," + fields[4]).split { "[], ".contains($0) }.map(String.init))
             )
         )
     }

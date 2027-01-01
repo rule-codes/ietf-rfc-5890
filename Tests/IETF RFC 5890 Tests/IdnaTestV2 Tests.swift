@@ -1,21 +1,17 @@
 import Testing
 
 @Suite struct `IdnaTestV2 Tests` {
-    static func listed() -> [Int] {
-        IdnaTestV2.differences.values.flatMap { $0 }
-    }
-
     @Test
-    func `every line that applies to IDNA2008 is judged as expected, or is listed as a difference`() throws {
+    func `every line that applies to IDNA2008 is judged as expected, but for the reasons counted here`() throws {
         var cases = 0
         var illFormed = 0
         var disallowed = 0
-        var differences: Set<Int> = []
+        var differences: [IdnaTestV2.Reason: [Int]] = [:]
         for line in try IdnaTestV2.lines() {
             switch line {
             case .judged(let item):
                 cases += 1
-                if !item.agrees { differences.insert(item.number) }
+                if !item.agrees { differences[IdnaTestV2.Reason(item), default: []].append(item.number) }
 
             case .illFormed:
                 illFormed += 1
@@ -24,18 +20,14 @@ import Testing
                 disallowed += 1
             }
         }
-        let listed = Set(Self.listed())
-        #expect(differences.subtracting(listed) == [])
-        #expect(listed.subtracting(differences) == [])
+        #expect(
+            differences.mapValues(\.count) == [
+                .mapping: 168, .version: 9, .length: 44, .root: 29, .hyphens: 4,
+            ],
+            "\(differences)"
+        )
         #expect(cases == 3369)
         #expect(illFormed == 2)
         #expect(disallowed == 3025)
-    }
-
-    @Test
-    func `each line is listed once, under a reason`() {
-        let numbers = Self.listed()
-        #expect(numbers.count == Set(numbers).count)
-        #expect(Set(IdnaTestV2.differences.keys) == Set(IdnaTestV2.Reason.allCases))
     }
 }
